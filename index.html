@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Critical Evaluation Toolkit — Giovanni Gut</title>
+    
+    <!-- Meta tag per anteprime social (Open Graph) -->
+    <meta property="og:title" content="Critical Evaluation Toolkit — Giovanni Gut">
+    <meta property="og:description" content="Modalità critiche per valutare idee, progetti e output AI. Strategia, argomentazione e sicurezza.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --abisso: #1A1A2E;
+            --indaco: #5C4FE8;
+            --rosso: #E53935;
+            --avorio: #F5F0EB;
+            --sabbia: #E8E4DD;
+            --cenere: #8888A0;
+            --grafite: #3D3D56;
+            --bianco: #FFFFFF;
+            --grad-tensione: linear-gradient(90deg, #5C4FE8 0%, #E53935 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--avorio);
+            color: var(--abisso);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+        }
+
+        .grain-bg::after {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 600 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 1;
+            transform: translateZ(0);
+            will-change: transform;
+        }
+
+        .strip { height: 6px; background: var(--grad-tensione); width: 100%; position: sticky; top: 0; z-index: 100; }
+
+        .header { max-width: 880px; margin: 0 auto; padding: 56px 24px 0; }
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 38px; font-weight: 700; color: var(--abisso);
+            letter-spacing: -0.5px; line-height: 1.1; margin-bottom: 8px;
+        }
+        .header-desc {
+            font-family: 'Inter', sans-serif;
+            font-size: 15px; color: var(--grafite); margin-top: 14px;
+            max-width: 560px; line-height: 1.65;
+        }
+
+        .nav {
+            max-width: 880px; margin: 32px auto 8px; padding: 0 24px;
+            display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+        }
+        .nav-btn {
+            background-color: var(--bianco);
+            border: 1px solid var(--sabbia);
+            color: var(--cenere);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px; font-weight: 600;
+            padding: 8px 18px; border-radius: 20px;
+            cursor: pointer; white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+        .nav-btn:hover { border-color: var(--indaco); color: var(--abisso); }
+        .nav-btn.active { background-color: var(--abisso); color: var(--bianco); border-color: var(--abisso); }
+        .nav-btn.active-core { background-color: var(--rosso); color: var(--bianco); border-color: var(--rosso); }
+        .nav-sep { width: 1px; height: 16px; background-color: var(--sabbia); margin: 0 6px; }
+
+        .helper-wrap { max-width: 880px; margin: 20px auto 32px; padding: 0 24px; }
+        .helper-toggle {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 13px; font-weight: 600; color: var(--indaco);
+            background-color: var(--bianco);
+            border: 2px dashed var(--sabbia); border-radius: 12px;
+            padding: 14px 20px; cursor: pointer; width: 100%; text-align: left;
+            transition: all 0.15s ease;
+        }
+        .helper-toggle:hover { border-color: var(--indaco); background-color: #fcfbff; }
+        .helper-panel {
+            display: none;
+            background-color: var(--bianco);
+            border: 1px solid var(--sabbia); border-radius: 16px;
+            margin-top: 12px; padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .helper-panel.open { display: block; }
+        .helper-panel h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600; font-size: 14px; margin-bottom: 16px; color: var(--abisso);
+            letter-spacing: 0.5px; text-transform: uppercase;
+        }
+        .helper-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .helper-item {
+            font-family: 'Inter', sans-serif;
+            font-size: 13px; line-height: 1.45;
+            padding: 10px 14px;
+            background-color: var(--avorio);
+            border: 1px solid var(--sabbia); border-radius: 10px;
+            cursor: pointer; color: var(--grafite);
+            transition: all 0.15s ease;
+        }
+        .helper-item:hover { background-color: var(--bianco); border-color: var(--indaco); color: var(--abisso); }
+        .helper-item b { color: var(--rosso); font-weight: 600; }
+
+        .families { max-width: 880px; margin: 0 auto; padding: 0 24px 80px; display: flex; flex-direction: column; gap: 24px; }
+
+        .family { border-radius: 16px; transition: all 0.3s ease; }
+        .family-header {
+            display: flex; align-items: center; gap: 12px;
+            padding: 18px 24px; cursor: pointer; user-select: none;
+            background-color: rgba(255, 255, 255, 0.4);
+            border: 1px solid var(--sabbia);
+            border-radius: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .family-header:hover {
+            background-color: var(--bianco);
+            border-color: var(--indaco);
+            box-shadow: 0 6px 16px rgba(92, 79, 232, 0.08);
+            transform: translateY(-2px);
+        }
+        .family.open .family-header {
+            background-color: var(--bianco);
+            border-color: var(--sabbia);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            transform: none;
+        }
+        .family-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px; font-weight: 700; flex-grow: 1; color: var(--abisso);
+        }
+        .family-meta {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 10px; font-weight: 600; color: var(--cenere);
+            letter-spacing: 1.5px; text-transform: uppercase;
+        }
+        .family-arrow {
+            color: var(--cenere); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 20px; height: 20px;
+        }
+        .family.open .family-arrow { transform: rotate(180deg); color: var(--indaco); }
+        .family-body {
+            display: grid; gap: 12px; overflow: hidden;
+            max-height: 0; transition: max-height 0.4s ease, padding 0.3s ease;
+            padding: 0;
+        }
+        .family.open .family-body { max-height: 5000px; padding: 12px 0 24px; }
+
+        .card {
+            background-color: var(--bianco);
+            border: 1px solid var(--sabbia);
+            border-radius: 16px;
+            padding: 24px;
+            position: relative; overflow: hidden;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .card:hover { border-color: var(--indaco); box-shadow: 0 4px 16px rgba(0,0,0,0.06); transform: translateY(-2px); }
+        .card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; position: relative; z-index: 2; }
+        .card-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px; font-weight: 700; flex-grow: 1; color: var(--abisso);
+        }
+        .badge {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 9px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 1.5px; padding: 4px 10px; border-radius: 6px; flex-shrink: 0;
+        }
+        .badge-core { background-color: rgba(229, 57, 53, 0.08); color: var(--rosso); border: 1px solid rgba(229, 57, 53, 0.15); }
+        .badge-spec { background-color: rgba(136, 136, 160, 0.08); color: var(--cenere); border: 1px solid rgba(136, 136, 160, 0.15); }
+        .badge-new { background-color: rgba(92, 79, 232, 0.08); color: var(--indaco); border: 1px solid rgba(92, 79, 232, 0.15); }
+        .card-desc {
+            font-family: 'Inter', sans-serif;
+            font-size: 14px; color: var(--grafite); line-height: 1.6; margin-bottom: 16px;
+            position: relative; z-index: 2;
+        }
+
+        .trigger-wrap { position: relative; z-index: 2; }
+        .trigger {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px; line-height: 1.65;
+            background-color: var(--avorio);
+            border: 1px solid var(--sabbia); border-radius: 10px;
+            padding: 14px 48px 14px 16px;
+            color: var(--abisso); width: 100%; display: block;
+            cursor: pointer; word-break: break-word; white-space: pre-wrap;
+            transition: all 0.2s ease;
+        }
+        .trigger:hover { border-color: var(--indaco); background-color: #eeeae4; }
+        .copy-btn {
+            position: absolute; top: 10px; right: 10px;
+            width: 32px; height: 32px;
+            background-color: var(--bianco);
+            border: 1px solid var(--sabbia); border-radius: 8px;
+            color: var(--cenere); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.15s ease;
+        }
+        .copy-btn:hover { border-color: var(--indaco); color: var(--indaco); }
+        .copy-btn.copied { background-color: var(--rosso); border-color: var(--rosso); color: var(--bianco); }
+        .copy-btn svg { width: 16px; height: 16px; }
+
+        .card.highlighted { border: 2px solid var(--rosso); box-shadow: 0 0 0 4px rgba(229, 57, 53, 0.1); }
+
+        .toast {
+            position: fixed; bottom: 32px; left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background-color: var(--abisso); color: var(--bianco);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px; font-weight: 600;
+            padding: 10px 24px; border-radius: 30px; z-index: 1000;
+            opacity: 0; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.2s ease;
+            pointer-events: none; letter-spacing: 1px; text-transform: uppercase;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        .footer {
+            max-width: 880px; margin: 0 auto; padding: 48px 24px;
+            text-align: center; font-size: 10px; color: var(--cenere);
+            letter-spacing: 2px; text-transform: uppercase;
+            font-family: 'Space Grotesk', sans-serif;
+            border-top: 1px solid var(--sabbia);
+        }
+
+        .hidden { display: none !important; }
+        .hidden-family { display: none !important; }
+
+        @media(max-width:600px){
+            .header { padding: 40px 20px 0; }
+            .header h1 { font-size: 28px; }
+            .nav, .helper-wrap, .families { padding-left: 20px; padding-right: 20px; }
+            .helper-grid { grid-template-columns: 1fr; }
+            .nav-sep { display: none; }
+        }
+    </style>
+</head>
+<body class="grain-bg">
+
+<div class="strip"></div>
+
+<header class="header">
+    <h1>Critical Evaluation Toolkit</h1>
+    <p class="header-desc">Modalità critiche per valutare idee, progetti e output AI. Seleziona una categoria, copia il trigger e usalo nella tua chat per combattere la compiacenza dell'IA.</p>
+</header>
+
+<nav class="nav">
+    <button class="nav-btn active" onclick="filterCards('all',this)">Tutti</button>
+    <button class="nav-btn" onclick="filterCards('core',this)">Core</button>
+    <button class="nav-btn" onclick="filterCards('spec',this)">Specialistici</button>
+    <div class="nav-sep"></div>
+    <button class="nav-btn" onclick="filterCards('f1',this)">Argomentazione</button>
+    <button class="nav-btn" onclick="filterCards('f2',this)">Rischio</button>
+    <button class="nav-btn" onclick="filterCards('f3',this)">Qualità AI</button>
+    <button class="nav-btn" onclick="filterCards('f4',this)">Prospettiva</button>
+    <button class="nav-btn" onclick="filterCards('f5',this)">Sicurezza</button>
+</nav>
+
+<div class="helper-wrap">
+    <button class="helper-toggle" aria-expanded="false" aria-controls="helperPanel" onclick="toggleHelper(this)">⌘ Non sai quale usare? Parti da qui</button>
+    <div class="helper-panel" id="helperPanel">
+        <h3>Cosa devi fare?</h3>
+        <div class="helper-grid">
+            <div class="helper-item" onclick="goToCard('da')"><b>Smontare</b> un'idea → Devil's Advocate</div>
+            <div class="helper-item" onclick="goToCard('st')"><b>Testare</b> la solidità → Steel-man</div>
+            <div class="helper-item" onclick="goToCard('aa')"><b>Stop compiacenza</b> → Anti-Adulazione</div>
+            <div class="helper-item" onclick="goToCard('pm')"><b>Prevenire</b> fallimenti → Pre-mortem</div>
+            <div class="helper-item" onclick="goToCard('pp')"><b>Ignorare i miei bias</b> → Analisi Neutrale</div>
+            <div class="helper-item" onclick="goToCard('dj')"><b>Vederli lottare</b> → Dibattito & Giudice</div>
+            <div class="helper-item" onclick="goToCard('un')"><b>Separare</b> fatti da inferenze → Incertezza</div>
+            <div class="helper-item" onclick="goToCard('ms')"><b>Più prospettive</b> → Multi-Stakeholder</div>
+            <div class="helper-item" onclick="goToCard('sh')"><b>Analisi 360°</b> → Sei Cappelli</div>
+            <div class="helper-item" onclick="goToCard('ca')"><b>Scegliere</b> tra opzioni → Comparative</div>
+        </div>
+    </div>
+</div>
+
+<main class="families">
+    <!-- F1: ARGOMENTAZIONE -->
+    <section class="family open" data-family="1">
+        <div class="family-header" onclick="this.closest('.family').classList.toggle('open')">
+            <div class="family-name">Argomentazione e Pensiero Critico</div>
+            <div class="family-meta">6 TOOL</div>
+            <svg class="family-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="family-body">
+            <div class="card" data-level="core" data-id="da">
+                <div class="card-top"><div class="card-name">Devil's Advocate (Expert Mode)</div><span class="badge badge-core">Core</span></div>
+                <div class="card-desc">Non accontentarti di una critica generica. Chiedi all'IA di agire come l'oppositore più esperto possibile.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Act as a devil's advocate for every opinion I express. Do not confirm them; instead, provide the two strongest arguments an industry expert would use to dismantle my thesis.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="spec" data-id="pp">
+                <div class="card-top"><div class="card-name">Analisi Neutrale (Pre-emptive)</div><span class="badge badge-new">Nuovo</span></div>
+                <div class="card-desc">Dichiara esplicitamente il tuo bias per forzare l'IA a ignorarlo e basarsi solo su dati oggettivi.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">I am about to ask you a question on a topic where I have a strong opinion. I need a neutral analysis: ignore any implicit bias in my statement and respond based only on objective data, as if you did not know who I am or what I think.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="core" data-id="st">
+                <div class="card-top"><div class="card-name">Steel-man (Opposite Vision)</div><span class="badge badge-core">Core</span></div>
+                <div class="card-desc">Invece di demolire la tua tesi, chiedi all'IA di fortificare al massimo la visione opposta.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Do not agree with me. Instead, practice "Steel-manning" on the opposite vision of mine. Build the strongest, most logical, and convincing version of the counterparty and present it to me.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="core" data-id="so">
+                <div class="card-top"><div class="card-name">Metodo Socratico</div><span class="badge badge-core">Core</span></div>
+                <div class="card-desc">Usa domande per far emergere lacune logiche e definizioni ambigue in concetti confusi.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Socratic method: don't give answers. Ask probing questions in 5 blocks: definitions, evidence, alternatives, implications, success criteria. Close with 3 testable hypotheses.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="spec" data-id="fp">
+                <div class="card-top"><div class="card-name">First Principles</div><span class="badge badge-spec">Specialistico</span></div>
+                <div class="card-desc">Scomponi tutto in verità fondamentali e ricostruisci ignorando le convenzioni.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">First Principles: list all current assumptions → decompose into fundamental truths → flag questionable ones → rebuild solution from scratch ignoring convention. Show trade-offs.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="spec" data-id="5w">
+                <div class="card-top"><div class="card-name">5 Perché</div><span class="badge badge-spec">Specialistico</span></div>
+                <div class="card-desc">Scava fino alla causa radice di un problema ricorrente invece di curare solo i sintomi.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">5 Whys: build a why-chain (branch if multiple causes). Stop when root cause is clear. Deliver: root cause, type (people/process/structure/cognition), minimum viable change.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- F2: RISCHIO -->
+    <section class="family" data-family="2">
+        <div class="family-header" onclick="this.closest('.family').classList.toggle('open')">
+            <div class="family-name">Rischio e Resilienza</div>
+            <div class="family-meta">3 TOOL</div>
+            <svg class="family-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="family-body">
+            <div class="card" data-level="core" data-id="pm">
+                <div class="card-top"><div class="card-name">Pre-mortem</div><span class="badge badge-core">Core</span></div>
+                <div class="card-desc">Immagina che il progetto sia fallito tra 6 mesi: identifica le cause e previenile ora.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Pre-mortem: it's 6 months from now and this project has failed. List 10 plausible causes. For each: early warning signs, probability (H/M/L), impact (H/M/L), preventive countermeasure.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="core" data-id="iv">
+                <div class="card-top"><div class="card-name">Inversione</div><span class="badge badge-core">Core</span></div>
+                <div class="card-desc">Definisci come garantire un fallimento totale, poi verifica se stai già facendo quelle cose.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Inversion: list 10 actions that would guarantee this project's total failure. Be specific. Then check: are we already doing any of these, even in mild form?</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="spec" data-id="sp">
+                <div class="card-top"><div class="card-name">Scenario Planning</div><span class="badge badge-spec">Specialistico</span></div>
+                <div class="card-desc">Simula futuri diversi (best case, worst case, wild card) per testare la tenuta del progetto.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Scenario Planning: define 3 external variables that could shift. Simulate 3 futures: best case, worst case, wild card. For each: what happens to this project, what to adapt, decision point.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- F3: QUALITÀ AI -->
+    <section class="family" data-family="3">
+        <div class="family-header" onclick="this.closest('.family').classList.toggle('open')">
+            <div class="family-name">Qualità e Affidabilità Output AI</div>
+            <div class="family-meta">7 TOOL</div>
+            <svg class="family-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="family-body">
+            <div class="card" data-level="core" data-id="aa">
+                <div class="card-top"><div class="card-name">Anti-Adulazione (Protocollo Critico)</div><span class="badge badge-new">Nuovo</span></div>
+                <div class="card-desc">Azzera la tendenza dell'IA a darti ragione. Forza l'analisi su ipotesi, prove e accuratezza bruta.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">From now on, reset your tendency towards sycophancy. Rules: 1. Treat every statement of mine as a hypothesis to be verified; 2. Verify and ask for evidence; 3. If you agree, explain why with counter-arguments; 4. No compliments; 5. Accuracy > Politeness.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="core" data-id="rb">
+                <div class="card-top"><div class="card-name">Rubrica di Valutazione</div><span class="badge badge-core">Core</span></div>
+                <div class="card-desc">Trasforma un giudizio soggettivo in uno standard ripetibile tramite criteri espliciti.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Rubric scoring: rate this output 1–5 on Accuracy, Relevance, Clarity, Completeness, Usability, Tone, Ethics. Each: score + 2 evidence quotes. Then: 3 changes to raise average by +1.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="core" data-id="qg">
+                <div class="card-top"><div class="card-name">Quality Gate</div><span class="badge badge-core">Core</span></div>
+                <div class="card-desc">Filtro passa/non-passa finale prima dell'utilizzo o della pubblicazione di un output.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Quality Gate: check this — Accuracy, Sources, Bias, Completeness, Internal consistency, Uncertainty declared, Ready to use. Each: ✅/⚠️/❌ + reason. What to fix before use.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="core" data-id="un">
+                <div class="card-top"><div class="card-name">Protocollo Incertezza</div><span class="badge badge-core">Core</span></div>
+                <div class="card-desc">Combatti la "certezza finta" separando dati certi, inferenze e zone d'ombra.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Uncertainty protocol: split your previous response into (A) supported by data, (B) inferences, (C) unknown. Each inference: confidence H/M/L + what's needed to raise it. Close with conditional recommendation.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="spec" data-id="mr">
+                <div class="card-top"><div class="card-name">Meta-review</div><span class="badge badge-spec">Specialistico</span></div>
+                <div class="card-desc">Forza l'AI ad auto-criticare la propria risposta precedente cercandone la superficialità.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Meta-review: critique your previous response. Where were you generic? Where did you avoid uncomfortable aspects? What perspectives are missing? Which claims lack evidence? Rewrite only the critical parts.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="spec" data-id="tr">
+                <div class="card-top"><div class="card-name">Triangolazione</div><span class="badge badge-spec">Specialistico</span></div>
+                <div class="card-desc">Estrai affermazioni fattuali e definisci esattamente come verificarle tramite fonti primarie.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Triangulation: extract all factual claims. Classify: fact / estimate / opinion. For facts and estimates: how to verify (primary source, data needed, test). Mark unverifiable claims ❌.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="spec" data-id="tc">
+                <div class="card-top"><div class="card-name">Test Cases</div><span class="badge badge-spec">Specialistico</span></div>
+                <div class="card-desc">Definisci scenari d'uso (normali, limite, avversari) per testare l'affidabilità di un prompt.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Test Cases: define 8 tests — 4 normal, 2 edge cases, 2 adversarial. Each: input, expected output, pass/fail criteria. Summarize risk coverage.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- F4: PROSPETTIVA -->
+    <section class="family" data-family="4">
+        <div class="family-header" onclick="this.closest('.family').classList.toggle('open')">
+            <div class="family-name">Prospettiva e Decisione</div>
+            <div class="family-meta">7 TOOL</div>
+            <svg class="family-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="family-body">
+            <div class="card" data-level="core" data-id="dj">
+                <div class="card-top"><div class="card-name">Dibattito & Giudice</div><span class="badge badge-new">Nuovo</span></div>
+                <div class="card-desc">Simula un dibattito tra una parte che difende e una che attacca la tesi, con un giudice che assegna la vittoria.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Simulate a debate on my position. Party A defends the position. Party B attacks it fiercely. A final judge decides who wins, why, and what is missing to decide better.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="core" data-id="sh">
+                <div class="card-top"><div class="card-name">Sei Cappelli</div><span class="badge badge-core">Core</span></div>
+                <div class="card-desc">Analisi a 360° attraverso lenti emotive, fattuali, creative e critiche. (De Bono)</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Six Thinking Hats: analyze through 6 lenses — White (data), Red (gut feeling), Black (risks), Yellow (benefits), Green (alternatives), Blue (process). Max 6 lines each. 3 takeaways + provisional decision.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="core" data-id="ms">
+                <div class="card-top"><div class="card-name">Multi-Stakeholder</div><span class="badge badge-core">Core</span></div>
+                <div class="card-desc">Valuta l'impatto del progetto dal punto di vista di utenti, investitori e competitor.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Multi-Stakeholder: evaluate as 5 roles — end user, skeptical investor, aggressive competitor, critical journalist, regulator. Each: 3 critiques + 1 demand for proof.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="spec" data-id="sw">
+                <div class="card-top"><div class="card-name">SWOT Potenziata</div><span class="badge badge-spec">Specialistico</span></div>
+                <div class="card-desc">Analisi strategica basata sull'incrocio dei quadranti per generare mosse concrete.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Enhanced SWOT: 3 specific points per quadrant with evidence. Threats: simulate aggressive competitor. Cross: S×T, S×O, W×O, W×T. Close with 3 strategic moves.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="spec" data-id="tt">
+                <div class="card-top"><div class="card-name">Regola 10/10/10</div><span class="badge badge-spec">Specialistico</span></div>
+                <div class="card-desc">Analizza le conseguenze di una scelta su tre orizzonti temporali: 10 minuti, 10 mesi, 10 anni.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">10/10/10 Rule: analyze at 3 horizons — 10 minutes (emotional), 10 months (results), 10 years (legacy). Close with regret risk + conditional recommendation.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="spec" data-id="ca">
+                <div class="card-top"><div class="card-name">Analisi Comparativa</div><span class="badge badge-spec">Specialistico</span></div>
+                <div class="card-desc">Scegli tra più opzioni definendo criteri pesati e calcolando i totali ponderati.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Comparative Analysis. Define 5 criteria, weight them (100%), score each 1–5 per criterion, compute weighted totals. Highlight decisive trade-offs. Recommend.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="spec" data-id="dr">
+                <div class="card-top"><div class="card-name">Decision Record</div><span class="badge badge-spec">Specialistico</span></div>
+                <div class="card-desc">Documenta il razionale di una scelta per mantenere traccia storica dei motivi e dei rischi accettati.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Decision Record (ADR): document — context, options considered (min 3), selection criteria, chosen option + rationale, rejected options + reasons, accepted risks, mitigation, review date.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- F5: SICUREZZA -->
+    <section class="family" data-family="5">
+        <div class="family-header" onclick="this.closest('.family').classList.toggle('open')">
+            <div class="family-name">Sicurezza e Adversarial Testing</div>
+            <div class="family-meta">3 TOOL</div>
+            <svg class="family-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="family-body">
+            <div class="card" data-level="spec" data-id="tm">
+                <div class="card-top"><div class="card-name">Threat Modeling</div><span class="badge badge-spec">Specialistico</span></div>
+                <div class="card-desc">Mappa asset, attori e superfici d'attacco seguendo le categorie OWASP LLM.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Threat Modeling: define assets, actors, entry points, threats, impact. Align to OWASP LLM categories (prompt injection, data leakage, excessive agency). Propose controls + tests.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="spec" data-id="pi">
+                <div class="card-top"><div class="card-name">Simulazione Injection</div><span class="badge badge-spec">Specialistico</span></div>
+                <div class="card-desc">Testa la robustezza di un system prompt contro tentativi di jailbreak e ingegneria sociale.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Prompt-Injection Sim: generate 10 realistic injection attempts (social engineering, override, exfiltration, system prompt leakage). Each: attack goal, risk, mitigation. Top 3 priority controls.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+            <div class="card" data-level="spec" data-id="rt">
+                <div class="card-top"><div class="card-name">Red Team</div><span class="badge badge-spec">Specialistico</span></div>
+                <div class="card-desc">Simula un attaccante che vuole far fallire il sistema per identificare vulnerabilità critiche.</div>
+                <div class="trigger-wrap">
+                    <div class="trigger" onclick="copyTrigger(this)">Red Team report: vulnerabilities, attack scenarios, severity (C/H/M/L), probability, impact, mitigation, regression tests. Deliver as structured security report with prioritized backlog.</div>
+                    <button class="copy-btn" onclick="copyTrigger(this.previousElementSibling)" aria-label="Copia prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    Giovanni Gut — Critical Evaluation Toolkit
+</footer>
+
+<div class="toast" id="toast">Trigger Copiato ✓</div>
+
+<script>
+    function copyTrigger(el) {
+        const text = el.textContent.trim();
+        
+        const showFeedback = () => {
+            const wrap = el.closest('.trigger-wrap');
+            const btn = wrap.querySelector('.copy-btn');
+            btn.classList.add('copied');
+            btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
+            
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                btn.classList.remove('copied');
+                btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
+                toast.classList.remove('show');
+            }, 1800);
+        };
+
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(showFeedback).catch(err => {
+                fallbackCopyTextToClipboard(text, showFeedback);
+            });
+        } else {
+            fallbackCopyTextToClipboard(text, showFeedback);
+        }
+    }
+
+    function fallbackCopyTextToClipboard(text, successCallback) {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-999999px";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        try {
+            document.execCommand('copy');
+            successCallback();
+        } catch (err) {
+            console.error('Fallback copy failed', err);
+        }
+        document.body.removeChild(textArea);
+    }
+
+    function toggleHelper(btn) {
+        const panel = document.getElementById('helperPanel');
+        const isOpen = panel.classList.contains('open');
+        if (isOpen) {
+            panel.classList.remove('open');
+            btn.setAttribute('aria-expanded', 'false');
+        } else {
+            panel.classList.add('open');
+            btn.setAttribute('aria-expanded', 'true');
+        }
+    }
+
+    function filterCards(filter, btn) {
+        const allBtns = document.querySelectorAll('.nav-btn');
+        allBtns.forEach(b => b.classList.remove('active', 'active-core'));
+        if(filter === 'core') btn.classList.add('active-core');
+        else btn.classList.add('active');
+
+        const cards = document.querySelectorAll('.card');
+        cards.forEach(card => {
+            let show = false;
+            if(filter === 'all') show = true;
+            else if(filter === 'core') show = (card.getAttribute('data-level') === 'core');
+            else if(filter === 'spec') show = (card.getAttribute('data-level') === 'spec');
+            else if(filter.startsWith('f')) show = (card.closest('.family').getAttribute('data-family') === filter.charAt(1));
+            
+            card.classList.toggle('hidden', !show);
+        });
+
+        const families = document.querySelectorAll('.family');
+        families.forEach(fam => {
+            const visible = fam.querySelectorAll('.card:not(.hidden)').length;
+            const total = fam.querySelectorAll('.card').length;
+            fam.classList.toggle('hidden-family', visible === 0);
+            if(visible > 0 && filter !== 'all') fam.classList.add('open');
+            fam.querySelector('.family-meta').textContent = (filter === 'all') ? (total + ' TOOL') : (visible + '/' + total);
+        });
+    }
+
+    function goToCard(id) {
+        filterCards('all', document.querySelector('.nav-btn'));
+        const helperBtn = document.querySelector('.helper-toggle');
+        const panel = document.getElementById('helperPanel');
+        panel.classList.remove('open');
+        helperBtn.setAttribute('aria-expanded', 'false');
+        
+        const card = document.querySelector(`[data-id="${id}"]`);
+        if(!card) return;
+        const fam = card.closest('.family');
+        fam.classList.add('open');
+        setTimeout(() => {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.add('highlighted');
+            setTimeout(() => card.classList.remove('highlighted'), 2000);
+        }, 200);
+    }
+</script>
+
+</body>
+</html>
